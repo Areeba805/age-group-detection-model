@@ -1,9 +1,11 @@
-streamlit
-ultralytics
-opencv-python-headless
-Pillow
-numpy
-imageio
-imageio-ffmpeg
-deepface
-tf-keras
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.37.1
+ultralytics==8.2.103
+opencv-python-headless==4.10.0.84
+Pillow==10.4.0
+numpy==1.26.4
+imageio==2.34.2
+imageio-ffmpeg==0.5.1
+deepface==0.0.93
+tf-keras==2.18.0
+tensorflow-cpu==2.18.0
