@@ -1,9 +1,8 @@
 streamlit
 ultralytics
+opencv-python-headless
 Pillow
 numpy
-torch
-opencv-python-headless
 imageio
 imageio-ffmpeg
 deepface
