@@ -1,8 +1,21 @@
+# ============================================================
+# 1. YE SAB SE PEHLE - Imports se bhi pehle likhna hai
+# ============================================================
+import os
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_FORCE_GPU_ALLOW_GROWTH"] = "true"
+os.environ["TF_XLA_FLAGS"] = "--tf_xla_enable_xla_devices=false"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
+# Cloud pe DeepFace OFF (USE_DEEPFACE=0), Laptop pe ON (USE_DEEPFACE=1)
+USE_DEEPFACE_ENV = os.getenv("USE_DEEPFACE", "0") == "1"
+
 import base64
 import importlib.util
 import io
 import math
-import os
 import re
 import tempfile
 from functools import lru_cache
@@ -14,8 +27,8 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ultralytics import YOLO
 
-# DeepFace OPTIONAL + LAZY - App iske baghair bhi khulega
-DF_OK = importlib.util.find_spec("deepface") is not None
+# DeepFace sirf tab ON jab env me 1 ho AUR installed ho
+DF_OK = USE_DEEPFACE_ENV and importlib.util.find_spec("deepface") is not None
 
 st.set_page_config(
     page_title="Age Group Detection - YOLOv8 FYP Project",
@@ -129,7 +142,7 @@ def hex_to_rgb(h: str):
     h = h.lstrip("#")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
-# FIX 1: Pillow crash fix
+# FIX: Pillow crash fix
 @lru_cache(maxsize=16)
 def load_font(size: int):
     try:
@@ -240,9 +253,10 @@ def dedupe(dets, thr=0.5):
             kept.append(d)
     return kept
 
-# FIX 2: DeepFace LAZY load - Streamlit Cloud pe yehi fix kaam karega
 @st.cache_resource(show_spinner=False)
 def get_deepface():
+    if not DF_OK:
+        return None
     try:
         from deepface import DeepFace
         return DeepFace
@@ -317,7 +331,7 @@ def prepare_image(data: bytes) -> Image.Image:
     img.thumbnail((1600, 1600))
     return img
 
-# FIX 3: analyze_photo ko model/names pass kiya - pehle global se fail ho raha tha
+# FIX: model/names ab function ko diye ja rahe hain, global se nahi liye ja rahe
 def analyze_photo(_model, _names, data: bytes, conf, iou, use_df):
     image = prepare_image(data)
     bounds = group_bounds(list(_names.values()))
@@ -579,7 +593,6 @@ def render_video_panel(model, names, color_map, ordered, conf_thres, iou_thres, 
             note += f" Only the first {MAX_SECONDS} seconds were used."
         st.markdown(f'<p class="ag-fine">{note}</p>', unsafe_allow_html=True)
 
-# Model
 if not MODEL_PATH.exists():
     st.error("best.pt was not found. Put it in the same folder as app.py.")
     st.stop()
@@ -601,7 +614,7 @@ with st.sidebar:
     stride = st.slider("Video: check every N frames", 1, 5, 2, 1, help="Higher is faster, but boxes update less often. Only used for videos.")
     use_df = st.toggle("Refine with DeepFace", value=DF_OK, disabled=not DF_OK, help="DeepFace estimates each person's age and gender and sharpens the YOLO age group. The first run downloads its models and can take a minute.")
     if not DF_OK:
-        st.caption("DeepFace is not installed on this server, so only the YOLO model is used.")
+        st.caption("DeepFace is not installed / not enabled on this server, so only the YOLO model is used.")
 
 strip = "".join(f'<i style="background:{color_map[n]}"></i>' for n in ordered)
 st.markdown('<div class="ag-hero"><h1>Age Group Detection</h1><p>Upload a photo or a short video. The model finds each person and estimates an age range and gender.</p>' + f'<div class="ag-strip">{strip}</div></div>', unsafe_allow_html=True)
