@@ -23,27 +23,11 @@ if uploaded_file is not None:
     st.image(image, caption="Tumhari Photo", use_column_width=True)
 
     if st.button("Predict Karo"):
+        # Photo ko seedha save karo, Haar Cascade nahi use kar rahe
         img = np.array(image)
         img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
-
-        face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        faces = face_cascade.detectMultiScale(gray, 1.1, 4)
-
-        if len(faces) > 0:
-            x, y, w, h = faces[0]
-            x = max(0, x-20)
-            y = max(0, y-20)
-            w = w+40
-            h = h+40
-            cropped = img[y:y+h, x:x+w]
-            cv2.imwrite('temp.jpg', cropped)
-            test_img = 'temp.jpg'
-            st.success("Chehra mil gaya, ab predict kar rahe hain...")
-        else:
-            cv2.imwrite('temp.jpg', img)
-            test_img = 'temp.jpg'
-            st.warning("Chehra nahi mila, poori photo pe predict kar rahe hain")
+        cv2.imwrite('temp.jpg', img)
+        test_img = 'temp.jpg'
 
         age_pred = age_model(test_img)
         exact_age = int(age_pred[0].names[age_pred[0].probs.top1])
