@@ -81,7 +81,7 @@ html, body { color-scheme: dark; }
 .ag-pico svg { width: 18px; height: 18px; stroke: #A99BFF; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ag-point b { display: block; font-size: .95rem; font-weight: 600; color: var(--ink); }
 .stApp .ag-point span { display: block; font-size: .85rem; line-height: 1.5; color: var(--muted) !important; }
-.stApp [data-testid="stBaseButton-secondary"], .stApp [data-testid="baseButton-secondary"], .stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="baseButton-primary"] { border-radius: 12px; min-height: 44px; padding: .5rem 1.3rem; white-space: nowrap; border: 1px solid var(--edge); background: var(--surface2) !important; transition: border-color .15s ease; }
+.stApp [data-testid="stBaseButton-secondary"], .stApp [data-testid="baseButton-secondary"], .stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="baseButton-primary"] { border-radius: 12px; min-height: 44px; padding: .5rem 1.3rem; white-space: nowrap; border: 1px solid var(--edge); background: var(--surface2) !important; }
 .stApp [data-testid="stBaseButton-secondary"]:hover, .stApp [data-testid="stBaseButton-primary"]:hover { border-color: var(--accent); }
 .stApp [data-testid="stBaseButton-secondary"] p, .stApp [data-testid="stBaseButton-primary"] p, .stApp [data-testid="baseButton-secondary"] p, .stApp [data-testid="baseButton-primary"] p { white-space: nowrap; font-weight: 500; }
 .stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="baseButton-primary"] { background: var(--accent) !important; border-color: var(--accent); }
@@ -114,19 +114,13 @@ html, body { color-scheme: dark; }
 .ag-pred { flex: 1 1 110px; min-width: 0; }
 .stApp .ag-lab { display: block; font-size: .8rem; color: var(--muted) !important; }
 .ag-big { display: block; white-space: nowrap; font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: #B7ABFF; }
-.ag-ring { text-align: center; flex: none; }
-.ag-ring-wrap { position: relative; width: 76px; height: 76px; }
-.ag-ring-wrap svg { width: 76px; height: 76px; display: block; transform: rotate(-90deg); }
-.ag-ring-wrap b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .95rem; font-weight: 700; color: var(--ink); }
-.stApp .ag-ring span { display: block; font-size: .72rem; margin-top: 6px; color: var(--muted) !important; }
 .ag-title { font-size: .95rem; font-weight: 600; margin: 0 0 .7rem 0; color: var(--ink); }
 .ag-bar-row { display: flex; align-items: center; gap: 12px; margin: .55rem 0; font-size: .85rem; }
 .stApp .ag-bl { width: 50px; flex: none; color: var(--muted) !important; }
 .ag-track { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
 .ag-track i { display: block; height: 100%; border-radius: 99px; background: #4A4478; }
-.stApp .ag-bp { width: 42px; text-align: right; flex: none; color: var(--muted) !important; }
 .ag-bar-row.win .ag-track i { background: var(--accent); }
-.stApp .ag-bar-row.win .ag-bl, .stApp .ag-bar-row.win .ag-bp { color: var(--ink) !important; font-weight: 600; }
+.stApp .ag-bar-row.win .ag-bl { color: var(--ink) !important; font-weight: 600; }
 .ag-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: .9rem; }
 .ag-chips span { padding: 7px 13px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); font-size: .82rem; }
 .stApp .ag-foot { font-size: .78rem; color: var(--muted) !important; margin: .1rem .1rem 0 .1rem; }
@@ -163,19 +157,13 @@ def age_key(name: str) -> int:
     return int(m.group()) if m else 999
 def show_name(n: str) -> str:
     return n[:-1] + "+" if str(n).endswith("-") else str(n)
-def ring_html(p: float) -> str:
-    r = 34; c = 2 * math.pi * r
-    return ('<div class="ag-ring-wrap"><svg viewBox="0 0 84 84">'
-        f'<circle cx="42" cy="42" r="{r}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="7"/>'
-        f'<circle cx="42" cy="42" r="{r}" fill="none" stroke="#8B7CF6" stroke-width="7" stroke-linecap="round" '
-        f'stroke-dasharray="{c * max(0.0, min(p, 1.0)):.1f} {c:.1f}"/></svg>'
-        f'<b>{p:.0%}</b></div>')
+# Bars me % hata diya, sirf bar dikhega
 def bars_html(order, dist, winner) -> str:
     rows = []
     for n in order:
         v = dist.get(n, 0.0)
         cls = "ag-bar-row win" if n == winner else "ag-bar-row"
-        rows.append(f'<div class="{cls}"><span class="ag-bl">{show_name(n)}</span><div class="ag-track"><i style="width:{v * 100:.0f}%"></i></div><span class="ag-bp">{v:.0%}</span></div>')
+        rows.append(f'<div class="{cls}"><span class="ag-bl">{show_name(n)}</span><div class="ag-track"><i style="width:{v * 100:.0f}%"></i></div></div>')
     return "".join(rows)
 def face_thumb_uri(image, box, size=168, pad=0.3) -> str:
     x1, y1, x2, y2 = box
@@ -219,6 +207,7 @@ def get_metrics(model):
         return [(label, float(tm[k])) for label, k in keys if k in tm]
     except Exception:
         return []
+# Box pe sirf Age Group - Gender / % nahi
 def draw_boxes(image: Image.Image, items, color_map) -> Image.Image:
     img = image.copy().convert("RGB")
     draw = ImageDraw.Draw(img, "RGBA")
@@ -228,13 +217,12 @@ def draw_boxes(image: Image.Image, items, color_map) -> Image.Image:
     font = load_font(fs)
     for item in items:
         x1, y1, x2, y2, name, conf = item[:6]
-        extra = item[6] if len(item) > 6 else ""
         idx = item[7] if len(item) > 7 else None
         col = hex_to_rgb(color_map[name])
         radius = int(max(0, min(stroke * 3, (x2 - x1) / 2, (y2 - y1) / 2)))
         draw.rounded_rectangle([x1, y1, x2, y2], radius=radius, outline=(255, 255, 255, 235), width=stroke + 2)
         draw.rounded_rectangle([x1, y1, x2, y2], radius=radius, outline=col + (255,), width=stroke)
-        label = f"{show_name(name)}  {extra}  {conf:.0%}" if extra else f"{show_name(name)}  {conf:.0%}"
+        label = f"{show_name(name)}"
         if idx is not None:
             label = f"{idx}  {label}"
         tb = draw.textbbox((0, 0), label, font=font)
@@ -260,6 +248,8 @@ def dedupe(dets, thr=0.5):
         if all(iou_xyxy(d[0], k[0]) < thr for k in kept):
             kept.append(d)
     return kept
+
+# ===== DeepFace - sirf AGE ke liye, GENDER bilkul nahi lega =====
 @st.cache_resource(show_spinner=False)
 def get_deepface():
     try:
@@ -267,7 +257,8 @@ def get_deepface():
         return DeepFace
     except Exception:
         return None
-def deepface_face(bgr, box, pad=0.25):
+
+def deepface_age_only(bgr, box, pad=0.25):
     DeepFace = get_deepface()
     if DeepFace is None:
         return None
@@ -281,16 +272,14 @@ def deepface_face(bgr, box, pad=0.25):
     crop = np.ascontiguousarray(bgr[y1:y2, x1:x2])
     try:
         try:
-            r = DeepFace.analyze(crop, actions=["age", "gender"], detector_backend="skip", enforce_detection=False, silent=True)
+            r = DeepFace.analyze(crop, actions=["age"], detector_backend="skip", enforce_detection=False, silent=True)
         except TypeError:
-            r = DeepFace.analyze(crop, actions=["age", "gender"], detector_backend="skip", enforce_detection=False)
+            r = DeepFace.analyze(crop, actions=["age"], detector_backend="skip", enforce_detection=False)
         r = r[0] if isinstance(r, list) else r
-        gender = str(r.get("dominant_gender") or "").capitalize()
-        probs = r.get("gender") or {}
-        raw = float(probs.get(gender, probs.get(gender.lower(), 0.0)))
-        return float(r["age"]), gender, (raw / 100.0 if raw > 1 else raw)
+        return float(r["age"])
     except Exception:
         return None
+
 def group_bounds(group_names):
     parsed = []
     for n in group_names:
@@ -309,8 +298,18 @@ def group_bounds(group_names):
     return out
 def _phi(x):
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+def fuse_scores(age, yolo_vec, bounds, w_df=DF_WEIGHT, sigma=DF_SIGMA):
+    scores = {}
+    for n, lo, hi in bounds:
+        p = _phi((hi - age) / sigma) - _phi((lo - age) / sigma)
+        scores[n] = w_df * p + (1.0 - w_df) * yolo_vec.get(n, 0.0)
+    total = sum(scores.values()) or 1.0
+    return {n: v / total for n, v in scores.items()}
+def fuse(age, yolo_vec, bounds, w_df=DF_WEIGHT, sigma=DF_SIGMA):
+    dist = fuse_scores(age, yolo_vec, bounds, w_df, sigma)
+    best = max(dist, key=dist.get)
+    return best, dist[best]
 
-# ===== CORRECTED detect - cv2.data wala error khatam =====
 def detect(model, source, conf, iou):
     if hasattr(source, "convert"):
         img_bgr = cv2.cvtColor(np.array(source), cv2.COLOR_RGB2BGR)
@@ -484,9 +483,9 @@ def process_video(in_path, out_path, model, names, color_map, conf, iou, stride,
                 for box, tid, _, hits in updated:
                     s = samples.setdefault(tid, [])
                     if len(s) < DF_MAX_SAMPLES and (hits == 2 or (hits > 2 and (hits - 2) % 15 == 0)):
-                        info = deepface_face(frame, box)
-                        if info:
-                            s.append(info)
+                        age_only = deepface_age_only(frame, box)
+                        if age_only is not None:
+                            s.append(age_only)
         per_frame.append(current)
         n = idx + 1
         if idx % 3 == 0:
@@ -497,16 +496,12 @@ def process_video(in_path, out_path, model, names, color_map, conf, iou, stride,
     base = tracker.final(min_hits=3 if checks >= 8 else 1)
     final = {}
     for tid, (cls, cf) in base.items():
-        e = {"group": names[cls], "conf": cf, "age": None, "gender": "", "gconf": None}
+        e = {"group": names[cls], "conf": cf}
         s = samples.get(tid)
         if s:
-            age = float(np.median([a for a, _, _ in s]))
-            gsum = {}
-            for _, g, gc in s:
-                gsum[g] = gsum.get(g, 0.0) + gc
-            gender = max(gsum, key=gsum.get)
+            age = float(np.median(s))
             group, c = fuse(age, tracker.yolo_vec(tid, names), bounds)
-            e.update(group=group, conf=c, age=age, gender=gender, gconf=gsum[gender] / len(s))
+            e.update(group=group, conf=c)
         final[tid] = e
     out = None
     try:
@@ -517,7 +512,7 @@ def process_video(in_path, out_path, model, names, color_map, conf, iou, stride,
             for box, tid in per_frame[idx]:
                 if tid in final:
                     e = final[tid]
-                    items.append((*box, e["group"], e["conf"], e["gender"]))
+                    items.append((*box, e["group"], e["conf"], "", tid))
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             drawn = np.asarray(draw_boxes(Image.fromarray(rgb), items, color_map))
             if out is None:
@@ -530,24 +525,10 @@ def process_video(in_path, out_path, model, names, color_map, conf, iou, stride,
             out.close()
     if out is None:
         raise ValueError("No frames could be read from this video.")
-    groups, genders = {}, {}
+    groups = {}
     for e in final.values():
         groups[e["group"]] = groups.get(e["group"], 0) + 1
-        if e["gender"]:
-            genders[e["gender"]] = genders.get(e["gender"], 0) + 1
-    return {"people": sum(groups.values()), "groups": groups, "genders": genders, "df_used": any(e["age"] is not None for e in final.values()), "seconds": n / fps, "trimmed": (total > max_frames) if total > 0 else n >= max_frames, "playable": out.playable}
-
-def fuse_scores(age, yolo_vec, bounds, w_df=DF_WEIGHT, sigma=DF_SIGMA):
-    scores = {}
-    for n, lo, hi in bounds:
-        p = _phi((hi - age) / sigma) - _phi((lo - age) / sigma)
-        scores[n] = w_df * p + (1.0 - w_df) * yolo_vec.get(n, 0.0)
-    total = sum(scores.values()) or 1.0
-    return {n: v / total for n, v in scores.items()}
-def fuse(age, yolo_vec, bounds, w_df=DF_WEIGHT, sigma=DF_SIGMA):
-    dist = fuse_scores(age, yolo_vec, bounds, w_df, sigma)
-    best = max(dist, key=dist.get)
-    return best, dist[best]
+    return {"people": sum(groups.values()), "groups": groups, "seconds": n / fps, "trimmed": (total > max_frames) if total > 0 else n >= max_frames, "playable": out.playable}
 
 @st.cache_data(show_spinner=False, max_entries=8)
 def analyze_photo(data: bytes, conf, iou, use_df):
@@ -555,7 +536,7 @@ def analyze_photo(data: bytes, conf, iou, use_df):
     image = prepare_image(data)
     bounds = group_bounds(list(names.values()))
     bgr = np.asarray(image)[:, :, ::-1]
-    people, df_hit = [], False
+    people = []
     for box, cls, cf in detect(model, image, conf, iou):
         yolo_name = names[cls]
         try:
@@ -574,19 +555,17 @@ def analyze_photo(data: bytes, conf, iou, use_df):
                 dist_full = {n: (cf if n == yolo_name else 0.0) for n, _, _ in bounds}
         except Exception:
             dist_full = {n: (cf if n == yolo_name else 0.0) for n, _, _ in bounds}
-        p = {"box": box, "group": yolo_name, "conf": cf, "age": None, "gender": "", "gconf": None, "dist": dist_full}
-        info = deepface_face(bgr, box) if use_df else None
-        if info:
-            age, gender, gconf = info
-            dist = fuse_scores(age, {yolo_name: cf}, bounds)
-            group = max(dist, key=dist.get)
-            p.update(group=group, conf=dist[group], age=age, gender=gender, gconf=gconf, dist=dist)
-            df_hit = True
+        p = {"box": box, "group": yolo_name, "conf": cf, "dist": dist_full, "age": None}
+        if use_df:
+            age_only = deepface_age_only(bgr, box)
+            if age_only is not None:
+                dist = fuse_scores(age_only, {yolo_name: cf}, bounds)
+                group = max(dist, key=dist.get)
+                p.update(group=group, conf=dist[group], dist=dist, age=age_only)
         people.append(p)
     people.sort(key=lambda p: p["box"][0])
-    return people, df_hit, time.perf_counter() - t0
+    return people, time.perf_counter() - t0
 
-# --- Model Download from Drive ---
 if not MODEL_PATH.exists():
     with st.spinner("Model pehli baar Google Drive se download ho raha hai... 1-2 min ruk jao"):
         try:
@@ -621,12 +600,12 @@ tab_predict, tab_how, tab_model, tab_about = st.tabs(["Predict", "How it works",
 with tab_predict:
     left, center, right = st.columns([0.85, 1.2, 1.15], gap="large")
     with left:
-        st.markdown('<div class="ag-hero"><h1>Age Group <em>Prediction</em></h1><p>Upload a face photo or a short video. AgeSense finds each face, then estimates the age group and gender.</p>' f'<div class="ag-point"><div class="ag-pico">{ICON_SHIELD}</div><div><b>Private by design</b><span>Photos are processed in memory and are not saved.</span></div></div>' f'<div class="ag-point"><div class="ag-pico">{ICON_MEDIA}</div><div><b>Photos and videos</b><span>Clips up to 20 seconds, with one steady label per person.</span></div></div>' f'<div class="ag-point"><div class="ag-pico">{ICON_BARS}</div><div><b>Honest numbers</b><span>The model\'s real scores are on the Model tab.</span></div></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="ag-hero"><h1>Age Group <em>Prediction</em></h1><p>Upload a face photo or a short video. AgeSense finds each face, then estimates the age group.</p>' f'<div class="ag-point"><div class="ag-pico">{ICON_SHIELD}</div><div><b>Private by design</b><span>Photos are processed in memory and are not saved.</span></div></div>' f'<div class="ag-point"><div class="ag-pico">{ICON_MEDIA}</div><div><b>Photos and videos</b><span>Clips up to 20 seconds, with one steady label per person.</span></div></div>' f'<div class="ag-point"><div class="ag-pico">{ICON_BARS}</div><div><b>Honest numbers</b><span>The model\'s real scores are on the Model tab.</span></div></div></div>', unsafe_allow_html=True)
         with st.expander("Settings"):
             conf_thres = st.slider("Minimum confidence", 0.05, 0.90, 0.25, 0.05)
             iou_thres = st.slider("Overlap filter", 0.10, 0.90, 0.45, 0.05)
             stride = st.slider("Video: check every N frames", 1, 5, 2, 1)
-            use_df = st.toggle("Refine with DeepFace", value=DF_OK, disabled=not DF_OK)
+            use_df = st.toggle("Refine with DeepFace", value=DF_OK, disabled=not DF_OK, help="DeepFace sirf age ke liye hai.")
             if not DF_OK:
                 st.caption("DeepFace is not installed on this server, so only the YOLO model is used.")
     photo_ctx, video_ctx = None, None
@@ -649,12 +628,11 @@ with tab_predict:
                 except Exception:
                     st.error("This file could not be read as an image. Try another JPG, PNG or WebP.")
                 if image is not None:
-                    wait = "Analyzing faces..." + (" The first run downloads the DeepFace models and can take a minute." if use_df else "")
-                    with st.spinner(wait):
-                        people, df_hit, elapsed = analyze_photo(data, conf_thres, iou_thres, use_df)
-                    annotated = (draw_boxes(image, [(*p["box"], p["group"], p["conf"], p["gender"], i) for i, p in enumerate(people, 1)], color_map) if people else image)
+                    with st.spinner("Analyzing faces..."):
+                        people, elapsed = analyze_photo(data, conf_thres, iou_thres, use_df)
+                    annotated = (draw_boxes(image, [(*p["box"], p["group"], p["conf"], "", i) for i, p in enumerate(people, 1)], color_map) if people else image)
                     st.markdown('<div class="ag-card"><div class="ag-chead"><b>Uploaded photo</b>' f"<span>{up.name}, {human_size(len(data))}, {orig_w} x {orig_h}</span></div>" f'<img class="ag-photo" src="{to_data_uri(annotated)}"></div>', unsafe_allow_html=True)
-                    photo_ctx = {"people": people, "image": image, "annotated": annotated, "df_hit": df_hit, "elapsed": elapsed}
+                    photo_ctx = {"people": people, "image": image, "annotated": annotated, "elapsed": elapsed}
         else:
             vid = st.file_uploader("Upload a video", type=["mp4", "mov", "avi", "mkv"], label_visibility="collapsed", key=f"video_up_{st.session_state.video_n}")
             if vid is None:
@@ -682,7 +660,7 @@ with tab_predict:
                 st.markdown(f'<div class="ag-chead" style="margin-top:1rem"><b>Your video</b>' f"<span>{vid.name}, {human_size(vid.size)}</span></div>", unsafe_allow_html=True)
                 st.video(vid)
                 if ready and vres["summary"]["playable"]:
-                    st.markdown('<div class="ag-chead" style="margin-top:1.2rem"><b>Result</b><span>Age group and gender on every person</span></div>', unsafe_allow_html=True)
+                    st.markdown('<div class="ag-chead" style="margin-top:1.2rem"><b>Result</b><span>Age group on every person</span></div>', unsafe_allow_html=True)
                     st.video(vres["data"], format="video/mp4")
                 elif ready:
                     st.markdown('<div class="ag-hint">Your result is ready, but this server cannot preview it. Use the download button to watch it.</div>', unsafe_allow_html=True)
@@ -701,16 +679,11 @@ with tab_predict:
                     sel = st.radio("Person", list(range(1, n + 1)), horizontal=True, format_func=lambda i: f"Person {i}", label_visibility="collapsed", key="person_sel")
                     if sel > n: sel = 1
                 p = people[sel - 1]
+                # Estimated age rakha hai - Gender hata diya
                 chips = ""
-                if p["age"] is not None:
-                    g = f'{p["gender"]} {p["gconf"]:.0%}' if p["gconf"] is not None else p["gender"]
-                    chips = ('<div class="ag-chips">' f"<span>Gender: {g}</span><span>Estimated age: about {int(round(p['age']))}</span></div>")
-                engine = "YOLOv8 and DeepFace" if p["age"] is not None else "YOLOv8 only"
-                st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b>' f'<span class="ag-status"><i></i>{n} face{"s" if n != 1 else ""} found</span></div>' '<div class="ag-block"><div class="ag-top">' f'<div class="ag-thumb"><img src="{face_thumb_uri(image, p["box"])}"><span>Face {sel}</span></div>' f'<div class="ag-pred"><span class="ag-lab">Predicted age group</span>' f'<b class="ag-big">{show_name(p["group"])}</b></div>' f'<div class="ag-ring">{ring_html(p["conf"])}<span>Confidence</span></div></div></div>' '<div class="ag-block"><p class="ag-title">Age group probability</p>' f'{bars_html(ordered, p["dist"], p["group"])}</div>' f"{chips}" f'<p class="ag-foot">Model: {engine}, {photo_ctx["elapsed"]:.1f} s</p></div>', unsafe_allow_html=True)
-                if use_df and not photo_ctx["df_hit"]:
-                    st.markdown('<div class="ag-hint">DeepFace could not read these faces, so only the YOLOv8 result is shown.</div>', unsafe_allow_html=True)
-                elif p["conf"] < 0.4:
-                    st.markdown('<div class="ag-hint">Confidence is low for this face. A clearer, front-facing photo usually improves the result.</div>', unsafe_allow_html=True)
+                if p.get("age") is not None:
+                    chips = f'<div class="ag-chips"><span>Estimated age: about {int(round(p["age"]))}</span></div>'
+                st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b>' f'<span class="ag-status"><i></i>{n} face{"s" if n != 1 else ""} found</span></div>' '<div class="ag-block"><div class="ag-top">' f'<div class="ag-thumb"><img src="{face_thumb_uri(image, p["box"])}"><span>Face {sel}</span></div>' f'<div class="ag-pred"><span class="ag-lab">Predicted age group</span>' f'<b class="ag-big">{show_name(p["group"])}</b></div></div></div>' '<div class="ag-block"><p class="ag-title">Age group probability</p>' f'{bars_html(ordered, p["dist"], p["group"])}</div>' f"{chips}" f'<p class="ag-foot">Model: YOLOv8 + DeepFace, {photo_ctx["elapsed"]:.1f} s</p></div>', unsafe_allow_html=True)
                 buf = io.BytesIO(); photo_ctx["annotated"].save(buf, format="PNG")
                 d1, d2 = st.columns(2, gap="small")
                 with d1: st.download_button("Download result", data=buf.getvalue(), file_name="agesense-result.png", mime="image/png", key="photo_dl")
@@ -721,24 +694,18 @@ with tab_predict:
                 st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b><span class="ag-status idle"><i></i>No people found</span></div><p class="ag-empty-text">Try a clearer clip, or lower Minimum confidence in Settings.</p></div>', unsafe_allow_html=True)
             else:
                 dist = {k: v / total for k, v in s["groups"].items()}; winner = max(s["groups"], key=s["groups"].get)
-                chips = ""
-                if s["genders"]:
-                    chips = '<div class="ag-chips">' + "".join(f"<span>{g}: {c}</span>" for g, c in sorted(s["genders"].items())) + "</div>"
                 note = f'Processed {s["seconds"]:.0f} seconds'
                 if s["trimmed"]: note += f", only the first {MAX_SECONDS} seconds were used"
-                engine = "YOLOv8 and DeepFace" if s["df_used"] else "YOLOv8 only"
-                st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b><span class="ag-status"><i></i>Completed</span></div><div class="ag-block">' f'<p class="ag-title">About {total} {"person" if total == 1 else "people"} found</p>' f'{bars_html(ordered, dist, winner)}</div>' f"{chips}" f'<p class="ag-foot">{note}. Model: {engine}</p></div>', unsafe_allow_html=True)
-                if use_df and not s["df_used"]:
-                    st.markdown('<div class="ag-hint">DeepFace could not read these faces, so only the YOLOv8 result is shown.</div>', unsafe_allow_html=True)
+                st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b><span class="ag-status"><i></i>Completed</span></div><div class="ag-block">' f'<p class="ag-title">About {total} {"person" if total == 1 else "people"} found</p>' f'{bars_html(ordered, dist, winner)}</div>' f'<p class="ag-foot">{note}. Model: YOLOv8 + DeepFace</p></div>', unsafe_allow_html=True)
             d1, d2 = st.columns(2, gap="small")
             with d1: st.download_button("Download video", data=vres["data"], file_name="agesense-result.mp4", mime="video/mp4", key="video_dl")
             with d2: st.button("Analyze another", on_click=reset_video, key="again_video")
         else:
             what = "photo" if mode == "photo" else "video"
-            st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b>' f'<span class="ag-status idle"><i></i>Waiting for a {what}</span></div><p class="ag-empty-text">Add a photo or a short video and the predicted age group, confidence and gender will appear here.</p></div>', unsafe_allow_html=True)
+            st.markdown('<div class="ag-result"><div class="ag-rhead"><b>Analysis result</b>' f'<span class="ag-status idle"><i></i>Waiting for a {what}</span></div><p class="ag-empty-text">Add a photo or a short video and the predicted age group will appear here.</p></div>', unsafe_allow_html=True)
 
 with tab_how:
-    steps = [("Add a photo or video", "Upload a JPG, PNG or WebP photo, or a video clip of up to 20 seconds."), ("Find the faces", "A YOLOv8 model trained for this project draws a box around every face and makes its own age group guess."), ("Estimate age and gender", "DeepFace looks at each face and estimates an age in years and a gender."), ("Blend and decide", "The two results are blended. The winning group is the prediction.")]
+    steps = [("Add a photo or video", "Upload a JPG, PNG or WebP photo, or a video clip of up to 20 seconds."), ("Find the faces", "Face detection finds every face in the photo."), ("Predict age group", "YOLOv8 + DeepFace together predict the age group and estimated age for each face."), ("Show result", "The winning age group is shown with its distribution across all groups.")]
     cards = "".join(f'<div class="ag-step"><div class="ag-num">{i}</div><b>{t}</b><span>{d}</span></div>' for i, (t, d) in enumerate(steps, 1))
     st.markdown(f'<div class="ag-steps">{cards}</div>', unsafe_allow_html=True)
 
@@ -763,5 +730,5 @@ with tab_model:
 
 with tab_about:
     legend = "".join(f'<span style="background:{color_map[n]}">{show_name(n)}</span>' for n in ordered)
-    st.markdown('<div class="ag-card"><div class="ag-chead"><b>About AgeSense</b></div><div class="ag-meta">' "<div><span>Project</span><b>BSCS Final Year Project</b></div>" "<div><span>Created by</span><b>Areeba Luqman and Mubashira Shahid</b></div>" "<div><span>Built with</span><b>YOLOv8 (Ultralytics), DeepFace and Streamlit</b></div>" "<div><span>Privacy</span><b>Photos are processed in memory and are not saved.</b></div>" "<div><span>Limits</span><b>Age and gender are estimated from how a face looks. They can be wrong, so treat them as a guess.</b></div>" f'<div><span>Age groups</span><div class="ag-legend">{legend}</div></div>' "</div></div>", unsafe_allow_html=True)
+    st.markdown('<div class="ag-card"><div class="ag-chead"><b>About AgeSense</b></div><div class="ag-meta">' "<div><span>Project</span><b>BSCS Final Year Project</b></div>" "<div><span>Created by</span><b>Areeba Luqman and Mubashira Shahid</b></div>" "<div><span>Built with</span><b>YOLOv8 (Ultralytics), DeepFace and Streamlit</b></div>" "<div><span>Privacy</span><b>Photos are processed in memory and are not saved.</b></div>" "<div><span>Limits</span><b>Age is estimated from how a face looks. It can be wrong, so treat it as a guess.</b></div>" f'<div><span>Age groups</span><div class="ag-legend">{legend}</div></div>' "</div></div>", unsafe_allow_html=True)
 st.markdown('<p class="ag-footer">AgeSense, a BSCS Final Year Project</p>', unsafe_allow_html=True)
